@@ -1,0 +1,257 @@
+﻿@model RakibulPortfolio.Models.PortfolioViewModel
+@{
+    ViewBag.Title = "Rakibul Islam Tusar";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- HERO -->
+<section class="hero" id="hero">
+    <div class="hero-bg">
+        <div class="blob blob1"></div>
+        <div class="blob blob2"></div>
+        <div class="grid-bg"></div>
+    </div>
+    <div class="container hero-content">
+        <div class="hero-badge">
+            <span class="pulse-dot"></span>
+            Available for new opportunities
+        </div>
+        <h1 class="hero-name">
+            Rakibul Islam <span class="name-accent">Tusar</span>
+        </h1>
+        <p class="hero-role">@Model.Personal.Title</p>
+        <p class="hero-tagline">@Model.Personal.Tagline</p>
+        <p class="hero-bio">@Model.Personal.Bio</p>
+        <div class="hero-actions">
+            <a href="#projects" class="btn-primary">View Projects</a>
+            <a href="mailto:@Model.Personal.Email" class="btn-secondary">Get In Touch</a>
+        </div>
+        <div class="hero-stats">
+            <div class="stat">
+                <span class="stat-num">2+</span>
+                <span class="stat-label">Years Experience</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat">
+                <span class="stat-num">8+</span>
+                <span class="stat-label">Projects Built</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat">
+                <span class="stat-num">3</span>
+                <span class="stat-label">Companies</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="section" id="experience">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">Career Path</span>
+            <h2 class="section-title">Work Experience</h2>
+            <p class="section-sub">2+ years building real-world enterprise solutions</p>
+        </div>
+        <div class="exp-layout">
+            <div class="exp-tabs">
+                @for (int i = 0; i < Model.Experiences.Count; i++)
+                {
+                    var exp = Model.Experiences[i];
+                    <button class="exp-tab @(i == 0 ? "active" : "")" onclick="switchExp(@i)">
+                        <span class="tab-dot @(exp.IsCurrent ? "current" : "")"></span>
+                        <span class="tab-info">
+                            <span class="tab-company">@exp.Company</span>
+                            <span class="tab-period">@exp.Period</span>
+                        </span>
+                    </button>
+                }
+            </div>
+            <div class="exp-details">
+                @for (int i = 0; i < Model.Experiences.Count; i++)
+                {
+                    var exp = Model.Experiences[i];
+                    <div class="exp-detail @(i == 0 ? "active" : "")" id="exp-@i">
+                        <div class="exp-detail-header">
+                            <div class="exp-role-row">
+                                <h3 class="exp-role">@exp.Role</h3>
+                                @if (exp.IsCurrent)
+                                {
+                                    <span class="current-badge">Current</span>
+                                }
+                            </div>
+                            <p class="exp-company">@exp.Company</p>
+                            <p class="exp-period">@exp.Period</p>
+                        </div>
+                        <ul class="exp-highlights">
+                            @foreach (var h in exp.Highlights)
+                            {
+                                <li><span class="bullet"></span>@h</li>
+                            }
+                        </ul>
+                        <div class="tech-row">
+                            @foreach (var t in exp.Tech)
+                            {
+                                <span class="tech-tag">@t</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="section section-alt" id="projects">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">Portfolio</span>
+            <h2 class="section-title">Projects</h2>
+            <p class="section-sub">Real systems built for real clients</p>
+        </div>
+        <div class="projects-grid">
+            @for (int i = 0; i < Model.Projects.Count; i++)
+            {
+                var proj = Model.Projects[i];
+                <div class="project-card @(proj.IsFeatured ? "featured" : "")"
+                     style="--card-color: @proj.Color"
+                     onclick="openModal(@i)">
+                    @if (proj.IsFeatured)
+                    {
+                        <span class="proj-client-tag">@proj.ClientTag</span>
+                    }
+                    <div class="proj-icon">@proj.Icon</div>
+                    <div class="proj-body">
+                        <div class="proj-meta">
+                            <span class="proj-client">@proj.Client</span>
+                        </div>
+                        <h3 class="proj-title">@proj.Title</h3>
+                        <p class="proj-desc">@proj.Description</p>
+                    </div>
+                    <div class="proj-footer">
+                        <div class="tech-pills">
+                            @for (int t = 0; t < Math.Min(3, proj.Tech.Count); t++)
+                            {
+                                <span class="tech-pill">@proj.Tech[t]</span>
+                            }
+                            @if (proj.Tech.Count > 3)
+                            {
+                                <span class="tech-more">+@(proj.Tech.Count - 3)</span>
+                            }
+                        </div>
+                        <span class="view-btn">Details →</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+            <div class="modal-header" id="modalHeader">
+                <span class="modal-icon" id="modalIcon"></span>
+                <div>
+                    <div class="modal-meta" id="modalMeta"></div>
+                    <h2 class="modal-title" id="modalTitle"></h2>
+                </div>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc" id="modalDesc"></p>
+                <h4 class="features-title">Key Features</h4>
+                <ul class="feature-list" id="modalFeatures"></ul>
+                <div class="modal-tech">
+                    <h4 class="features-title">Tech Stack</h4>
+                    <div class="tech-pills" id="modalTech"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SKILLS -->
+<section class="section" id="skills">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">Expertise</span>
+            <h2 class="section-title">Skills &amp; Technologies</h2>
+            <p class="section-sub">Technologies I work with daily</p>
+        </div>
+        <div class="skills-grid">
+            @foreach (var group in Model.Skills)
+            {
+                <div class="skill-card">
+                    <div class="skill-header">
+                        <span class="skill-dot" style="background:@group.Color"></span>
+                        <h3 class="skill-category">@group.Category</h3>
+                    </div>
+                    <div class="skill-items">
+                        @foreach (var item in group.Items)
+                        {
+                            <span class="skill-item" style="--item-color:@group.Color">@item</span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- EDUCATION -->
+<section class="section section-alt" id="education">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">Background</span>
+            <h2 class="section-title">Education</h2>
+        </div>
+        <div class="edu-list">
+            @foreach (var edu in Model.Educations)
+            {
+                <div class="edu-card">
+                    <div class="edu-icon">&#127891;</div>
+                    <div class="edu-info">
+                        <h3 class="edu-degree">@edu.Degree</h3>
+                        <p class="edu-institution">@edu.Institution</p>
+                        <div class="edu-meta">
+                            <span class="edu-period">@edu.Period</span>
+                            <span class="edu-grade">@edu.Grade</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section contact-section" id="contact">
+    <div class="container">
+        <div class="contact-inner">
+            <div class="contact-glow"></div>
+            <span class="section-tag">Get In Touch</span>
+            <h2 class="contact-title">Let's Work Together</h2>
+            <p class="contact-text">
+                I'm currently open to new opportunities. Whether you have a project in mind,
+                want to discuss .NET development, or just want to say hello — my inbox is always open.
+            </p>
+            <div class="contact-links">
+                <a href="mailto:@Model.Personal.Email" class="email-btn">
+                    &#9993; @Model.Personal.Email
+                </a>
+            </div>
+            <div class="contact-socials">
+                <a href="tel:@Model.Personal.Phone" class="social-link">&#128222; @Model.Personal.Phone</a>
+                <a href="@Model.Personal.GitHub" target="_blank" class="social-link">GitHub</a>
+                <a href="@Model.Personal.LinkedIn" target="_blank" class="social-link">LinkedIn</a>
+            </div>
+            <p class="contact-location">&#128205; @Model.Personal.Location</p>
+        </div>
+    </div>
+</section>
+
+<!-- Project data for modal JS -->
+<script>
+    var projects = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Projects));
+</script>
