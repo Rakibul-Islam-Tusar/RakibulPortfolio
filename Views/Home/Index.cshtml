@@ -4,7 +4,7 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<!-- HERO -->
+<!-- ═══ HERO ═══ -->
 <section class="hero" id="hero">
     <div class="hero-bg">
         <div class="blob blob1"></div>
@@ -12,40 +12,77 @@
         <div class="grid-bg"></div>
     </div>
     <div class="container hero-content">
-        <div class="hero-badge">
-            <span class="pulse-dot"></span>
-            Available for new opportunities
-        </div>
-        <h1 class="hero-name">
-            Rakibul Islam <span class="name-accent">Tusar</span>
-        </h1>
-        <p class="hero-role">@Model.Personal.Title</p>
-        <p class="hero-tagline">@Model.Personal.Tagline</p>
-        <p class="hero-bio">@Model.Personal.Bio</p>
-        <div class="hero-actions">
-            <a href="#projects" class="btn-primary">View Projects</a>
-            <a href="mailto:@Model.Personal.Email" class="btn-secondary">Get In Touch</a>
-        </div>
-        <div class="hero-stats">
-            <div class="stat">
-                <span class="stat-num">2+</span>
-                <span class="stat-label">Years Experience</span>
+        <div class="hero-left">
+            <div class="hero-badge">
+                <span class="pulse-dot"></span>
+                Available for new opportunities
             </div>
-            <div class="stat-divider"></div>
-            <div class="stat">
-                <span class="stat-num">8+</span>
-                <span class="stat-label">Projects Built</span>
+            <h1 class="hero-name">
+                Rakibul Islam <span class="name-accent">Tusar</span>
+            </h1>
+            <p class="hero-role">@Model.Personal.Title</p>
+            <p class="hero-tagline">@Model.Personal.Tagline</p>
+            <p class="hero-bio">@Model.Personal.Bio</p>
+            <div class="hero-actions">
+                <a href="#projects" class="btn-primary">View Projects</a>
+                <a href="mailto:@Model.Personal.Email" class="btn-secondary">Get In Touch</a>
             </div>
-            <div class="stat-divider"></div>
-            <div class="stat">
-                <span class="stat-num">3</span>
-                <span class="stat-label">Companies</span>
+            <div class="hero-stats">
+                <div class="stat">
+                    <span class="stat-num">2+</span>
+                    <span class="stat-label">Years Experience</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="stat-num">8+</span>
+                    <span class="stat-label">Projects Built</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="stat-num">3</span>
+                    <span class="stat-label">Companies</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-right">
+            <div class="profile-wrap">
+                <div class="profile-ring"></div>
+                <img src="@Url.Content(Model.Personal.ProfileImage)" alt="Rakibul Islam Tusar" class="profile-img" />
+                <div class="profile-badge-dot"></div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- EXPERIENCE -->
+<!-- ═══ ABOUT ME ═══ -->
+<section class="section section-alt" id="about">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">About Me</span>
+            <h2 class="section-title">My Journey</h2>
+            <p class="section-sub">Moments from my professional life at Symphony Softtech Ltd</p>
+        </div>
+        <div class="about-posts">
+            @for (int i = 0; i < Model.AboutPhotos.Count; i++)
+            {
+                var photo = Model.AboutPhotos[i];
+                bool isEven = i % 2 == 0;
+                <div class="about-post @(isEven ? "" : "reverse")">
+                    <div class="about-img-wrap">
+                        <img src="@Url.Content(photo.ImageUrl)" alt="@photo.Heading" class="about-img" />
+                        <span class="about-year">@photo.Year</span>
+                    </div>
+                    <div class="about-text">
+                        <h3 class="about-heading">@photo.Heading</h3>
+                        <p class="about-desc">@photo.Description</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ═══ EXPERIENCE ═══ -->
 <section class="section" id="experience">
     <div class="container">
         <div class="section-header">
@@ -76,9 +113,7 @@
                             <div class="exp-role-row">
                                 <h3 class="exp-role">@exp.Role</h3>
                                 @if (exp.IsCurrent)
-                                {
-                                    <span class="current-badge">Current</span>
-                                }
+                                {<span class="current-badge">Current</span>}
                             </div>
                             <p class="exp-company">@exp.Company</p>
                             <p class="exp-period">@exp.Period</p>
@@ -102,7 +137,7 @@
     </div>
 </section>
 
-<!-- PROJECTS -->
+<!-- ═══ PROJECTS ═══ -->
 <section class="section section-alt" id="projects">
     <div class="container">
         <div class="section-header">
@@ -115,13 +150,26 @@
             {
                 var proj = Model.Projects[i];
                 <div class="project-card @(proj.IsFeatured ? "featured" : "")"
-                     style="--card-color: @proj.Color"
-                     onclick="openModal(@i)">
+                     style="--card-color: @proj.Color">
                     @if (proj.IsFeatured)
                     {
                         <span class="proj-client-tag">@proj.ClientTag</span>
                     }
-                    <div class="proj-icon">@proj.Icon</div>
+                    @if (!string.IsNullOrEmpty(proj.ThumbnailImage))
+                    {
+                        <div class="proj-thumb">
+                            <img src="@Url.Content(proj.ThumbnailImage)" alt="@proj.Title" />
+                            <div class="proj-thumb-overlay">
+                                <a href="@Url.Action("ProjectDetail", "Home", new { id = i })" class="thumb-view-btn">View Full Details</a>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="proj-icon-wrap">
+                            <span class="proj-icon">@proj.Icon</span>
+                        </div>
+                    }
                     <div class="proj-body">
                         <div class="proj-meta">
                             <span class="proj-client">@proj.Client</span>
@@ -140,38 +188,17 @@
                                 <span class="tech-more">+@(proj.Tech.Count - 3)</span>
                             }
                         </div>
-                        <span class="view-btn">Details →</span>
+                        <a href="@Url.Action("ProjectDetail", "Home", new { id = i })" class="see-more-btn">
+                            See More Info →
+                        </a>
                     </div>
                 </div>
             }
         </div>
     </div>
-
-    <!-- Modal -->
-    <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
-        <div class="modal-box" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeModal()">&#x2715;</button>
-            <div class="modal-header" id="modalHeader">
-                <span class="modal-icon" id="modalIcon"></span>
-                <div>
-                    <div class="modal-meta" id="modalMeta"></div>
-                    <h2 class="modal-title" id="modalTitle"></h2>
-                </div>
-            </div>
-            <div class="modal-body">
-                <p class="modal-desc" id="modalDesc"></p>
-                <h4 class="features-title">Key Features</h4>
-                <ul class="feature-list" id="modalFeatures"></ul>
-                <div class="modal-tech">
-                    <h4 class="features-title">Tech Stack</h4>
-                    <div class="tech-pills" id="modalTech"></div>
-                </div>
-            </div>
-        </div>
-    </div>
 </section>
 
-<!-- SKILLS -->
+<!-- ═══ SKILLS ═══ -->
 <section class="section" id="skills">
     <div class="container">
         <div class="section-header">
@@ -199,7 +226,7 @@
     </div>
 </section>
 
-<!-- EDUCATION -->
+<!-- ═══ EDUCATION ═══ -->
 <section class="section section-alt" id="education">
     <div class="container">
         <div class="section-header">
@@ -225,7 +252,7 @@
     </div>
 </section>
 
-<!-- CONTACT -->
+<!-- ═══ CONTACT ═══ -->
 <section class="section contact-section" id="contact">
     <div class="container">
         <div class="contact-inner">
@@ -243,15 +270,10 @@
             </div>
             <div class="contact-socials">
                 <a href="tel:@Model.Personal.Phone" class="social-link">&#128222; @Model.Personal.Phone</a>
-                <a href="@Model.Personal.GitHub" target="_blank" class="social-link">GitHub</a>
-                <a href="@Model.Personal.LinkedIn" target="_blank" class="social-link">LinkedIn</a>
+                <a href="@Model.Personal.GitHub" target="_blank" class="social-link">&#128025; GitHub</a>
+                <a href="@Model.Personal.LinkedIn" target="_blank" class="social-link">&#128188; LinkedIn</a>
             </div>
             <p class="contact-location">&#128205; @Model.Personal.Location</p>
         </div>
     </div>
 </section>
-
-<!-- Project data for modal JS -->
-<script>
-    var projects = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Projects));
-</script>

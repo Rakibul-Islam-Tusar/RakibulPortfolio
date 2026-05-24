@@ -1,4 +1,14 @@
-// Experience tab switching
+//// Experience tab switching
+//function switchExp(index) {
+//    document.querySelectorAll('.exp-tab').forEach(function (t, i) {
+//        t.classList.toggle('active', i === index);
+//    });
+//    document.querySelectorAll('.exp-detail').forEach(function (d, i) {
+//        d.classList.toggle('active', i === index);
+//    });
+//}
+
+//// Experience tab switching
 function switchExp(index) {
     document.querySelectorAll('.exp-tab').forEach(function (t, i) {
         t.classList.toggle('active', i === index);
